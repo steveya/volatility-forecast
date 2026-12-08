@@ -24,6 +24,17 @@ from volatility_forecast.data.persistence import persist_data, load_data_from_db
 from volatility_forecast.data.database import Base, set_session_override, clear_session_override
 
 
+def test_business_day_alignment_skips_nyse_holiday():
+    nyse = mcal.get_calendar("NYSE")
+    holiday = pd.Timestamp("2024-07-04", tz="UTC")
+    assert get_closest_next_business_day(holiday, nyse) == pd.Timestamp(
+        "2024-07-05", tz="UTC"
+    )
+    assert get_closest_prev_business_day(holiday.date(), nyse) == pd.Timestamp(
+        "2024-07-03"
+    ).date()
+
+
 class TestTingleEoDDataLoader(unittest.TestCase):
     def setUp(self):
         self.tickers = (
