@@ -2,19 +2,25 @@ import os
 import pandas as pd
 import pandas_market_calendars as mcal
 import numpy as np
+import pytest
 
 from datetime import datetime, timedelta
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from volatility_forecast.data.dataloader import (
     TiingoEoDDataLoader,
     PriceVolumeDatabaseLoader,
     TiingoEodDataLoaderProd,
 )
-from volatility_forecast.data.base import Field, DataSet
+from volatility_forecast.data.base import DataLoader, Field, DataSet
+from volatility_forecast.data.datamanager import (
+    HighLowDataManager,
+    OffsetReturnDataManager,
+    ReturnDataManager,
+)
 from volatility_forecast.data.date_util import (
     get_closest_next_business_day,
     get_closest_prev_business_day,
@@ -33,6 +39,31 @@ def test_business_day_alignment_skips_nyse_holiday():
     assert get_closest_prev_business_day(holiday.date(), nyse) == pd.Timestamp(
         "2024-07-03"
     ).date()
+
+
+@pytest.mark.parametrize(
+    ("manager_type", "options", "expected_start", "expected_end"),
+    [
+        (ReturnDataManager, {}, "2024-07-03", "2024-07-05"),
+        (HighLowDataManager, {"lag": 1}, "2024-07-03", "2024-07-03"),
+        (OffsetReturnDataManager, {"lag": 1}, "2024-07-02", "2024-07-03"),
+    ],
+)
+def test_data_manager_fetch_window_skips_nyse_holiday(
+    manager_type, options, expected_start, expected_end
+):
+    loader = Mock(spec=DataLoader)
+    prices = pd.DataFrame({"SPY": [100.0, 101.0]})
+    loader.get_data.side_effect = lambda fields, start, end: {fields[0]: prices}
+    manager = manager_type(data_loader_type=lambda universe: loader, **options)
+
+    manager.get_data(["SPY"], "2024-07-04", "2024-07-07")
+
+    assert loader.get_data.called
+    for call in loader.get_data.call_args_list:
+        _, start, end = call.args
+        assert start == pd.Timestamp(expected_start, tz="UTC")
+        assert end == pd.Timestamp(expected_end, tz="UTC")
 
 
 class TestTingleEoDDataLoader(unittest.TestCase):

@@ -196,11 +196,7 @@ def test_ctx_fetch_adapter_path(tmp_path):
     adapter = TiingoAdapter(api_key="dummy")
     mock_result = FetchResult(
         data=pd.DataFrame(
-            {
-                "series_key": ["SPY"],
-                "obs_date": [pd.Timestamp("2020-01-02", tz="UTC")],
-                "close": [300.0],
-            }
+            {"series_key": ["SPY"], "obs_date": [pd.Timestamp("2020-01-02")], "close": [300.0]}
         ),
         source="tiingo",
         dataset="market.ohlcv",
