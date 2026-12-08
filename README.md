@@ -5,12 +5,11 @@ The repo also contains a package that aims to wrap all the volatility forecastin
 
 ## Development Runtime
 
-This repo now expects the canonical Alphaforge API surface in the `py312`
-conda environment. Install the sibling Alphaforge checkout into that env before
-running tests or examples:
+Use a dedicated `py312` conda environment for development. The package
+installs Alphaforge from the pre-rename Git commit declared in `setup.py`.
 
 ```bash
-conda run -n py312 python -m pip install -e ../alphaforge -e .
+conda run -n py312 python -m pip install -e ".[dev]"
 ```
 
 Verify that `py312` sees the canonical runtime:
