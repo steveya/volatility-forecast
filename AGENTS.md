@@ -32,7 +32,7 @@ This file applies to the repo. Keep compatibility with alphaforge conventions an
 
 ## Commands
 
-- Bootstrap canonical Alphaforge runtime: `conda run -n py312 python -m pip install -e ../alphaforge -e .`
+- Bootstrap canonical Alphaforge runtime: `conda run -n py312 python -m pip install -e ".[dev]"`
 - Verify canonical Alphaforge surface: `conda run -n py312 python -c "from alphaforge.data.context import DataContext; assert hasattr(DataContext, 'from_adapters'); assert hasattr(DataContext, 'load')"`
 - Run tests: `conda run -n py312 python -m pytest -q`
 - If the exact experiment command is unclear, leave `TODO(user): add canonical experiment command` instead of inventing one.

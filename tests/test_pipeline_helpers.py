@@ -202,6 +202,7 @@ def test_ctx_fetch_adapter_path(tmp_path):
         dataset="market.ohlcv",
         is_pit=False,
         cached_at=None,
+        result_kind="observations",
     )
 
     ctx = DataContext(

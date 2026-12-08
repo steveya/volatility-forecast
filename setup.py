@@ -31,7 +31,7 @@ setup(
         "toolz",
         "python-dotenv",
         "PyYAML",
-        "alphaforge @ git+https://github.com/steveya/alphaforge",
+        "alphaforge @ git+https://github.com/steveya/alphaforge.git@b164e1b6417938fa395a7bcd0b10a46b54649d38",
     ],
     extras_require={
         "dev": ["pytest>=7.0"],

@@ -4,7 +4,11 @@ from typing import Type, List
 from .base import ensure_timestamp, DateLike
 from .dataset import PriceVolume
 from .dataloader import TiingoEoDDataLoader
-from .date_util import get_closest_next_business_day, get_closest_prev_business_day
+from .date_util import (
+    business_day_offset,
+    get_closest_next_business_day,
+    get_closest_prev_business_day,
+)
 import pandas_market_calendars as mcal
 
 
@@ -19,7 +23,7 @@ class ReturnDataManager:
         end_date: DateLike,
         calendar=mcal.get_calendar("NYSE"),
     ) -> pd.DataFrame:
-        custom_bday = pd.offsets.CustomBusinessDay(calendar=calendar)
+        custom_bday = business_day_offset(calendar)
         offset_start_date = (
             get_closest_next_business_day(
                 ensure_timestamp(start_date), calendar=calendar
@@ -51,7 +55,7 @@ class HighLowDataManager:
         end_date: DateLike,
         calendar=mcal.get_calendar("NYSE"),
     ) -> pd.DataFrame:
-        custom_bday = pd.offsets.CustomBusinessDay(calendar=calendar)
+        custom_bday = business_day_offset(calendar)
         offset_start_date = (
             get_closest_next_business_day(
                 ensure_timestamp(start_date), calendar=calendar
@@ -83,7 +87,7 @@ class OffsetReturnDataManager:
     def get_data(
         self, universe, start_date, end_date, calendar=mcal.get_calendar("NYSE")
     ):
-        custom_bday = pd.offsets.CustomBusinessDay(calendar=calendar)
+        custom_bday = business_day_offset(calendar)
         offset_start_date = (
             get_closest_next_business_day(
                 ensure_timestamp(start_date), calendar=calendar
